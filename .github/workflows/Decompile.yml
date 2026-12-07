@@ -41,16 +41,17 @@ jobs:
           mkdir -p /tmp/unity_project
           ./AssetRipper/AssetRipper.GUI.Free --headless --port 50123 &
           RIPPER_PID=$!
+          BASE_URL="http://127.0.0.1:50123"
 
           for i in {1..30}; do
-            if curl -s http://127.0.0.1:50123 > /dev/null; then
+            if curl -s "$BASE_URL/" > /dev/null; then
               break
             fi
             sleep 1
           done
 
-          curl -f -X POST --data-urlencode "Path=/tmp/game_input" http://127.0.0.1:50123
-          curl -f -X POST --data-urlencode "Path=/tmp/unity_project" http://127.0.0.1:50123
+          curl -f -X POST --data-urlencode "Path=/tmp/game_input" "$BASE_URL/LoadFolder"
+          curl -f -X POST --data-urlencode "Path=/tmp/unity_project" "$BASE_URL/Export/UnityProject"
 
           kill $RIPPER_PID || true
 
