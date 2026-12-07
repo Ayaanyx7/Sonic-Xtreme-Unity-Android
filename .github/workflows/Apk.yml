@@ -1,0 +1,53 @@
+name: 2. Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'christmas-demo/**'
+      - '4-worlds-demo/**'
+      - '.github/workflows/build-android.yml'
+  workflow_dispatch:
+    inputs:
+      project_folder:
+        description: 'Unity project folder to build (christmas-demo or 4-worlds-demo)'
+        required: true
+        default: 'christmas-demo'
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ github.event.inputs.project_folder || 'christmas-demo' }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.event.inputs.project_folder || 'christmas-demo' }}/Library
+          key: Library-${{ github.event.inputs.project_folder || 'christmas-demo' }}-${{ hashFiles('**/Assets/**', '**/Packages/**', '**/ProjectSettings/**') }}
+          restore-keys: |
+            Library-${{ github.event.inputs.project_folder || 'christmas-demo' }}-
+
+      - name: Build Android APK
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: ${{ github.event.inputs.project_folder || 'christmas-demo' }}
+          targetPlatform: Android
+          androidTargetSdkVersion: AndroidApiLevel33
+          androidExportType: androidPackage
+          buildName: ProjectSXU-${{ github.event.inputs.project_folder || 'christmas-demo' }}
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: APK-${{ github.event.inputs.project_folder || 'christmas-demo' }}
+          path: build/Android/*.apk
