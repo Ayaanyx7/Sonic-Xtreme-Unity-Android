@@ -26,12 +26,11 @@ jobs:
 
       - name: Download & Extract AssetRipper (Linux x64)
         run: |
-          LATEST_URL=$(curl -s https://github.com \
-            | grep "browser_download_url.*linux_x64.zip" \
-            | cut -d '"' -f 4)
-          curl -L "$LATEST_URL" -o AssetRipper.zip
-          unzip -q AssetRipper.zip -d AssetRipper
+          curl -L "https://github.com/AssetRipper/AssetRipper/releases/download/2.0.0/AssetRipper_linux_x64.tar.xz" -o AssetRipper.tar.xz
+          mkdir -p AssetRipper
+          tar -xf AssetRipper.tar.xz -C AssetRipper
           chmod +x AssetRipper/AssetRipper.GUI.Free
+
 
       - name: Unpack Game Archive
         run: |
