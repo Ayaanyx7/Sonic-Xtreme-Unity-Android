@@ -1,0 +1,74 @@
+name: 1. Rip Game with AssetRipper
+
+on:
+  workflow_dispatch:
+    inputs:
+      zip_filename:
+        description: 'Name of the game zip in the repo root (e.g., project-sxu-christmas-demo.zip)'
+        required: true
+        default: 'project-sxu-christmas-demo.zip'
+      output_folder:
+        description: 'Target folder in repo for the ripped Unity project'
+        required: true
+        default: 'christmas-demo'
+
+permissions:
+  contents: write
+
+jobs:
+  rip:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Download & Extract AssetRipper (Linux x64)
+        run: |
+          LATEST_URL=$(curl -s https://github.com \
+            | grep "browser_download_url.*linux_x64.zip" \
+            | cut -d '"' -f 4)
+          curl -L "$LATEST_URL" -o AssetRipper.zip
+          unzip -q AssetRipper.zip -d AssetRipper
+          chmod +x AssetRipper/AssetRipper.GUI.Free
+
+      - name: Unpack Game Archive
+        run: |
+          mkdir -p /tmp/game_input
+          unzip -q "${{ github.event.inputs.zip_filename }}" -d /tmp/game_input
+
+      - name: Run AssetRipper Headless Export
+        run: |
+          mkdir -p /tmp/unity_project
+          ./AssetRipper/AssetRipper.GUI.Free --headless --port 50123 &
+          RIPPER_PID=$!
+
+          for i in {1..30}; do
+            if curl -s http://127.0.0 > /dev/null; then
+              break
+            fi
+            sleep 1
+          done
+
+          curl -f -X POST --data-urlencode "Path=/tmp/game_input" http://127.0.0
+          curl -f -X POST --data-urlencode "Path=/tmp/unity_project" http://127.0.0
+
+          kill $RIPPER_PID || true
+
+      - name: Clean Ripped Plugins & DLLs
+        run: |
+          # Remove Windows native plugins (abci.dll) and conflicting Unity/System DLLs
+          rm -rf /tmp/unity_project/Assets/Plugins
+
+      - name: Commit Ripped Project to Repository
+        run: |
+          rm -rf "${{ github.event.inputs.output_folder }}"
+          mkdir -p "${{ github.event.inputs.output_folder }}"
+          cp -r /tmp/unity_project/* "${{ github.event.inputs.output_folder }}/"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add "${{ github.event.inputs.output_folder }}"
+          git commit -m "Rip ${{ github.event.inputs.zip_filename }} into ${{ github.event.inputs.output_folder }}"
+          git push
