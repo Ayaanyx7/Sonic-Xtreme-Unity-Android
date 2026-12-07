@@ -3,10 +3,9 @@ name: 1. Rip Game with AssetRipper
 on:
   workflow_dispatch:
     inputs:
-      zip_filename:
-        description: 'Name of the game zip in the repo root (e.g., project-sxu-christmas-demo.zip)'
+      game_url:
+        description: 'Direct download URL for the game .zip (e.g., from your GitHub Release)'
         required: true
-        default: 'project-sxu-christmas-demo.zip'
       output_folder:
         description: 'Target folder in repo for the ripped Unity project'
         required: true
@@ -31,16 +30,15 @@ jobs:
           tar -xf AssetRipper.tar.xz -C AssetRipper
           chmod +x AssetRipper/AssetRipper.GUI.Free
 
-
-      - name: Unpack Game Archive
+      - name: Download & Unpack Game Archive
         run: |
+          curl -L "${{ github.event.inputs.game_url }}" -o /tmp/game.zip
           mkdir -p /tmp/game_input
-          unzip -q "${{ github.event.inputs.zip_filename }}" -d /tmp/game_input
+          unzip -q /tmp/game.zip -d /tmp/game_input
 
       - name: Run AssetRipper Headless Export
         run: |
           mkdir -p /tmp/unity_project
-          ls -la AssetRipper/
           ./AssetRipper/AssetRipper.GUI.Free --headless --port 50123 &
           RIPPER_PID=$!
 
@@ -56,10 +54,8 @@ jobs:
 
           kill $RIPPER_PID || true
 
-
       - name: Clean Ripped Plugins & DLLs
         run: |
-          # Remove Windows native plugins (abci.dll) and conflicting Unity/System DLLs
           rm -rf /tmp/unity_project/Assets/Plugins
 
       - name: Commit Ripped Project to Repository
@@ -71,5 +67,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@https://github.com"
           git add "${{ github.event.inputs.output_folder }}"
-          git commit -m "Rip ${{ github.event.inputs.zip_filename }} into ${{ github.event.inputs.output_folder }}"
+          git commit -m "Rip game into ${{ github.event.inputs.output_folder }}"
           git push
