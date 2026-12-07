@@ -43,14 +43,14 @@ jobs:
           RIPPER_PID=$!
 
           for i in {1..30}; do
-            if curl -s http://127.0.0 > /dev/null; then
+            if curl -s http://127.0.0.1:50123 > /dev/null; then
               break
             fi
             sleep 1
           done
 
-          curl -f -X POST --data-urlencode "Path=/tmp/game_input" http://127.0.0
-          curl -f -X POST --data-urlencode "Path=/tmp/unity_project" http://127.0.0
+          curl -f -X POST --data-urlencode "Path=/tmp/game_input" http://127.0.0.1:50123
+          curl -f -X POST --data-urlencode "Path=/tmp/unity_project" http://127.0.0.1:50123
 
           kill $RIPPER_PID || true
 
