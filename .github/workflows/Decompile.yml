@@ -40,6 +40,7 @@ jobs:
       - name: Run AssetRipper Headless Export
         run: |
           mkdir -p /tmp/unity_project
+          ls -la AssetRipper/
           ./AssetRipper/AssetRipper.GUI.Free --headless --port 50123 &
           RIPPER_PID=$!
 
@@ -54,6 +55,7 @@ jobs:
           curl -f -X POST --data-urlencode "Path=/tmp/unity_project" http://127.0.0
 
           kill $RIPPER_PID || true
+
 
       - name: Clean Ripped Plugins & DLLs
         run: |
