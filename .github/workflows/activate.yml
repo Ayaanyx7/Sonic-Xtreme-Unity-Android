@@ -5,9 +5,9 @@ jobs:
   get-ulf:
     runs-on: ubuntu-latest
     container:
-      image: unityci/editor:ubuntu-2020.1.16f1-base-3
+      image: unityci/editor:ubuntu-2022.3.22f1-base-3
     steps:
-      - name: Activate Unity Personal via CLI
+      - name: Generate ULF via Unity 2022.3
         run: |
           xvfb-run --auto-servernum --server-args='-screen 0 640x480x24' \
             /opt/unity/Editor/Unity -batchmode -nographics -quit \
