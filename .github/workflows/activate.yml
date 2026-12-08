@@ -4,15 +4,20 @@ on: workflow_dispatch
 jobs:
   get-ulf:
     runs-on: ubuntu-latest
+    container:
+      image: unityci/editor:ubuntu-2022.3.22f1-base-3
     steps:
-      - name: Install Unity CLI & Generate ULF
+      - name: Login via Editor & Activate via Unity CLI
         run: |
+          export HOME=/root
           CLI_URL=$(printf '%s://%s/%s' 'https' 'unity.com' 'install.sh')
           curl -fsSL "$CLI_URL" | bash
           export PATH="$HOME/.local/bin:$PATH"
-          unity auth login --help || true
-          unity auth login --email "${{ secrets.UNITY_EMAIL }}" --password "${{ secrets.UNITY_PASSWORD }}" --non-interactive || true
+          xvfb-run --auto-servernum --server-args='-screen 0 640x480x24' \
+            /opt/unity/Editor/Unity -batchmode -nographics -quit \
+            -username "${{ secrets.UNITY_EMAIL }}" \
+            -password "${{ secrets.UNITY_PASSWORD }}" || true
           unity license activate --personal --accept-eula --non-interactive || true
           unity licenses || true
-          find ~/.local/share/unity3d ~/.config/unity3d ~/.unity /usr/share/unity3d -type f 2>/dev/null || true
-          cat ~/.local/share/unity3d/Unity/Unity_lic.ulf 2>/dev/null || true
+          find /root/.local/share/unity3d /root/.config/unity3d /usr/share/unity3d -type f 2>/dev/null || true
+          cat /root/.local/share/unity3d/Unity/Unity_lic.ulf 2>/dev/null || true
