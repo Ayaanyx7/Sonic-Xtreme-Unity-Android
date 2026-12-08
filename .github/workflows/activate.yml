@@ -8,7 +8,7 @@ jobs:
       - name: Install Unity Hub & Activate Personal License
         run: |
           BASE="https://hub."
-          BASE="${BASE}https://unity3d.com"
+          BASE="${BASE}unity3d.com"
           wget -qO - "${BASE}/keys/public" | gpg --dearmor | sudo tee /usr/share/keyrings/Unity_Technologies_ApS.gpg > /dev/null
           echo "deb [signed-by=/usr/share/keyrings/Unity_Technologies_ApS.gpg] ${BASE}/repos/deb stable main" | sudo tee /etc/apt/sources.list.d/unityhub.list > /dev/null
           sudo apt-get update && sudo apt-get install -y unityhub
