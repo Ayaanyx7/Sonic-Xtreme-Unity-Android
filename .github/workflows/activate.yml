@@ -5,9 +5,13 @@ jobs:
   get-ulf:
     runs-on: ubuntu-latest
     steps:
-      - name: Install Unity Hub via Snap & Activate Personal License
+      - name: Install Unity Hub & Activate Personal License
         run: |
-          sudo snap install unityhub --classic
+          BASE="https://hub."
+          BASE="${BASE}https://unity3d.com"
+          wget -qO - "${BASE}/keys/public" | gpg --dearmor | sudo tee /usr/share/keyrings/Unity_Technologies_ApS.gpg > /dev/null
+          echo "deb [signed-by=/usr/share/keyrings/Unity_Technologies_ApS.gpg] ${BASE}/repos/deb stable main" | sudo tee /etc/apt/sources.list.d/unityhub.list > /dev/null
+          sudo apt-get update && sudo apt-get install -y unityhub
           xvfb-run --auto-servernum unityhub --headless auth login -u "${{ secrets.UNITY_EMAIL }}" -p "${{ secrets.UNITY_PASSWORD }}"
           xvfb-run --auto-servernum unityhub --headless licensing activate --personal
           cat ~/.local/share/unity3d/Unity/Unity_lic.ulf
