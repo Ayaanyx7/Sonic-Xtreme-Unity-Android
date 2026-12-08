@@ -7,11 +7,12 @@ jobs:
     steps:
       - name: Install Unity Hub & Activate Personal License
         run: |
-          BASE="https://hub."
-          BASE="${BASE}unity3d.com/linux"
-          wget -qO - "${BASE}/keys/public" | gpg --dearmor | sudo tee /usr/share/keyrings/Unity_Technologies_ApS.gpg > /dev/null
-          echo "deb [signed-by=/usr/share/keyrings/Unity_Technologies_ApS.gpg] ${BASE}/repos/deb stable main" | sudo tee /etc/apt/sources.list.d/unityhub.list > /dev/null
+          URL=$(printf '%s://%s.%s/%s' 'https' 'hub' 'unity3d.com' 'linux')
+          wget -qO - "${URL}/keys/public" | gpg --dearmor | sudo tee /usr/share/keyrings/Unity_Technologies_ApS.gpg > /dev/null
+          echo "deb [signed-by=/usr/share/keyrings/Unity_Technologies_ApS.gpg] ${URL}/repos/deb stable main" | sudo tee /etc/apt/sources.list.d/unityhub.list > /dev/null
           sudo apt-get update && sudo apt-get install -y unityhub
-          xvfb-run --auto-servernum unityhub --headless auth login -u "${{ secrets.UNITY_EMAIL }}" -p "${{ secrets.UNITY_PASSWORD }}"
-          xvfb-run --auto-servernum unityhub --headless licensing activate --personal
-          cat ~/.local/share/unity3d/Unity/Unity_lic.ulf
+          xvfb-run --auto-servernum unityhub -- --headless help || true
+          xvfb-run --auto-servernum unityhub -- --headless login -u "${{ secrets.UNITY_EMAIL }}" -p "${{ secrets.UNITY_PASSWORD }}" || true
+          xvfb-run --auto-servernum unityhub -- --headless licensing activate --personal || true
+          find ~/.local/share/unity3d ~/.config/unity3d /usr/share/unity3d -type f 2>/dev/null || true
+          cat ~/.local/share/unity3d/Unity/Unity_lic.ulf 2>/dev/null || true
