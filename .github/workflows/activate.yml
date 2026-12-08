@@ -1,16 +1,16 @@
-name: Request Unity Activation File
-on: [workflow_dispatch]
+name: Generate ULF License
+on: workflow_dispatch
 
 jobs:
-  requestManualActivationFile:
+  get-ulf:
     runs-on: ubuntu-latest
     container:
-      image: unityci/editor:ubuntu-2020.1.16f1-base-0
+      image: unityci/editor:ubuntu-2020.1.16f1-base-3
     steps:
-      - name: Generate ALF
+      - name: Activate Unity Personal via CLI
         run: |
           xvfb-run --auto-servernum --server-args='-screen 0 640x480x24' \
-          unity-editor -batchmode -nographics -createManualActivationFile -logfile /dev/stdout || true
-      - name: Print ALF file
-        run: cat *.alf
-
+            /opt/unity/Editor/Unity -batchmode -nographics -quit \
+            -username "${{ secrets.UNITY_EMAIL }}" \
+            -password "${{ secrets.UNITY_PASSWORD }}"
+          cat /root/.local/share/unity3d/Unity/Unity_lic.ulf
