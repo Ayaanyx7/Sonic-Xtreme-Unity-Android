@@ -10,11 +10,11 @@ jobs:
           CLI_URL=$(printf '%s://%s/%s' 'https' 'unity.com' 'install.sh')
           curl -fsSL "$CLI_URL" | bash
           export PATH="$HOME/.local/bin:$PATH"
-          unity --help || true
-          unity login --help || true
-          unity license --help || true
           unity auth --help || true
-          unity login -u "${{ secrets.UNITY_EMAIL }}" -p "${{ secrets.UNITY_PASSWORD }}" || true
-          unity license activate --personal || true
+          unity auth login --help || true
+          unity license --help || true
+          unity auth login --username "${{ secrets.UNITY_EMAIL }}" --password "${{ secrets.UNITY_PASSWORD }}" --non-interactive || true
+          unity license activate --personal --non-interactive || true
+          unity licenses || true
           find ~/.local/share/unity3d ~/.config/unity3d ~/.unity -type f 2>/dev/null || true
           cat ~/.local/share/unity3d/Unity/Unity_lic.ulf 2>/dev/null || true
