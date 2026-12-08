@@ -12,5 +12,6 @@ jobs:
           xvfb-run --auto-servernum --server-args='-screen 0 640x480x24' \
             /opt/unity/Editor/Unity -batchmode -nographics -quit \
             -username "${{ secrets.UNITY_EMAIL }}" \
-            -password "${{ secrets.UNITY_PASSWORD }}"
-          cat /root/.local/share/unity3d/Unity/Unity_lic.ulf
+            -password "${{ secrets.UNITY_PASSWORD }}" || true
+          find /root/.local/share/unity3d /root/.config/unity3d -type f 2>/dev/null
+          cat /root/.local/share/unity3d/Unity/Unity_lic.ulf 2>/dev/null || true
